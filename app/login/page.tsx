@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { currentUserId, startSession, verifyLogin } from '@/lib/auth';
-import { isDemo } from '@/lib/db';
+import { demoSeedAllowed as isDemo } from '@/lib/db';
 import { Submit } from '@/components/client';
 export const dynamic = 'force-dynamic';
 
