@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import crypto from 'node:crypto';
-import { admin, isDemo, withUser, Q } from './db';
+import { admin, isDemo, localAuth, withUser, Q } from './db';
 
 const COOKIE = 'ros_session';
 const secret = () => {
@@ -24,7 +24,7 @@ function checkPassword(pw: string, stored: string) {
 
 /** Returns the authenticated user id or null. Demo mode: local users. Supabase mode: GoTrue password grant (needs SUPABASE_URL/ANON_KEY). */
 export async function verifyLogin(email: string, password: string): Promise<string | null> {
-  if (isDemo) {
+  if (localAuth) {
     const rows = await admin((q) => q<{ user_id: string; password_hash: string }>(`select user_id, password_hash from demo_users where lower(email)=lower($1)`, [email]));
     if (!rows[0]) { crypto.scryptSync(password, 'x', 32); return null; }
     return checkPassword(password, rows[0].password_hash) ? rows[0].user_id : null;
