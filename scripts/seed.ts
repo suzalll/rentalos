@@ -1,9 +1,9 @@
 /* Demo seed. Creates a clearly identified DEMO business with sample data through the real business functions. Demo mode only. */
-import { admin, withUser, isDemo, engine } from '../lib/db';
+import { admin, withUser, demoSeedAllowed, engine } from '../lib/db';
 import { hashPassword } from '../lib/auth';
 import crypto from 'node:crypto';
 
-if (!isDemo) { console.error('Seed is for DATABASE_MODE=demo only'); process.exit(1); }
+if (!demoSeedAllowed) { console.log('Demo seed skipped (set ALLOW_DEMO_SEED=1 to create labelled demo data).'); process.exit(0); }
 const H = 3600e3;
 const hourNow = Math.floor(Date.now() / H) * H;
 const at = (hoursFromNow: number) => new Date(hourNow + hoursFromNow * H).toISOString();
