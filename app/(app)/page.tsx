@@ -22,10 +22,34 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     return { dash: dash.d, rev, mrev, pick, ret, exp, mnt };
   });
   const s = d.dash;
+  const net = Number(d.mrev.earned_revenue) - Number(d.mrev.expenses);
   return (
     <>
       <Flash sp={sp} />
       <PageHeader title="Overview" sub={`${ctx.business.display_name} · live data`} actions={<Link href="/bookings/new" className="btn">+ New booking</Link>} />
+      <section aria-label="Income and profit" className="mb-5 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 p-5 text-white shadow-lg ring-1 ring-slate-900/10 md:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-indigo-200">Net profit this month</div>
+            <div className={`mt-1 text-4xl font-extrabold tracking-tight md:text-5xl ${net < 0 ? 'text-red-300' : ''}`}>{net < 0 ? '-' : ''}{rupees(Math.abs(net))}</div>
+            <div className="mt-1 text-xs text-slate-300">Earned revenue minus expenses, recorded entries only. Nothing estimated.</div>
+          </div>
+          <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+            <div className="text-xs font-semibold uppercase tracking-widest text-indigo-200">Collected today</div>
+            <div className="mt-0.5 text-2xl font-bold">{rupees(d.rev.rental_collected)}</div>
+          </div>
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10"><div className="text-[11px] uppercase tracking-wide text-slate-300">Income collected (month)</div><div className="text-lg font-bold">{rupees(d.mrev.rental_collected)}</div></div>
+          <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10"><div className="text-[11px] uppercase tracking-wide text-slate-300">Earned revenue (completed rentals)</div><div className="text-lg font-bold">{rupees(d.mrev.earned_revenue)}</div></div>
+          <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10"><div className="text-[11px] uppercase tracking-wide text-slate-300">Expenses (month)</div><div className="text-lg font-bold">{rupees(d.mrev.expenses)}</div></div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+          <Link href="/today" className="tap rounded-full bg-white px-4 py-1.5 font-semibold text-slate-900">Aaj ka hisaab</Link>
+          <Link href="/payments?tab=monthly" className="tap rounded-full bg-white/15 px-4 py-1.5 font-medium ring-1 ring-white/20">Month by month</Link>
+          <Link href="/payments?tab=pending" className="tap rounded-full bg-white/15 px-4 py-1.5 font-medium ring-1 ring-white/20">Dues {rupees(s.pending_balance)}</Link>
+        </div>
+      </section>
       {(s.overdue > 0 || d.exp.length > 0 || d.mnt.length > 0) && (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
           <span className="font-semibold">Needs attention:</span>
