@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "tsx scripts/seed.ts && next build",
+    "migrate": "tsx scripts/seed.ts",
     "start": "next start",
     "seed": "tsx scripts/seed.ts",
     "test:db": "node tests/db.test.mjs",
