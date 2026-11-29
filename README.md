@@ -24,3 +24,6 @@ Login: owner@demo.rentalos / Demo@2026 (full access), staff@demo.rentalos / Demo
 
 ## Demo script (5-7 min)
 Login as owner > Overview > Vehicles > New booking (see price) > try overlapping dates (rejected) > record advance + deposit > pickup > return with late fee > settle, refund deposit > receipt PDF > Payments reports (deposits not revenue) > login as staff (limits) > Assistant questions.
+
+## Performance note
+Vercel functions run in Singapore (sin1), next to the Supabase database, so each page does not cross an ocean per query.
