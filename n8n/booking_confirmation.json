@@ -1,0 +1,156 @@
+{
+  "name": "RentalOS - Booking confirmation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "appUrl",
+              "value": "https://CONFIGURE-YOUR-RENTALOS-URL",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "automationSecret",
+              "value": "CONFIGURE-N8N_WEBHOOK_SECRET",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "config",
+      "name": "Config (edit me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.appUrl }}/api/automation/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-automation-secret",
+              "value": "={{ $json.automationSecret }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"template\": \"BOOKING_CONFIRMATION\" }",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "run",
+      "name": "Generate and deliver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "id": "ok",
+      "name": "Done (status in output)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fail",
+      "name": "FAILED after retries (connect an alert node)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Generate and deliver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate and deliver": {
+      "main": [
+        [
+          {
+            "node": "Done (status in output)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "FAILED after retries (connect an alert node)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Every 5 minutes. Messages are generated with a unique dedupe key (no duplicates on re-run) and delivery status is stored in RentalOS. WhatsApp stays PENDING_CONFIG until credentials exist."
+  }
+}
