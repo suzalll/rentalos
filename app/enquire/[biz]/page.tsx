@@ -1,6 +1,8 @@
 import { admin } from '@/lib/db';
 import { Submit } from '@/components/client';
 import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Vehicle enquiry', description: 'Ask about a vehicle: check rates and send an enquiry. The team will confirm availability and contact you.', robots: { index: true, follow: true } };
 export const dynamic = 'force-dynamic';
 const UUID = /^[0-9a-f-]{36}$/i;
 const CATS = ['CAR', 'BIKE', 'SCOOTER', 'COMMERCIAL'];
