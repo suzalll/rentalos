@@ -68,4 +68,4 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       {data.vs.length === 0 && <div className="p-6 text-sm text-slate-500">Add vehicles to see the calendar.</div>}
     </div></div>
     <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-600">{['CONFIRMED', 'ACTIVE', 'OVERDUE', 'COMPLETED'].map((s) => <span key={s} className="flex items-center gap-1"><i className={`inline-block size-3 rounded ${barTone[s]}`} />{s}</span>)}</div></>);
-      }
+}
