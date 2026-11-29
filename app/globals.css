@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@theme { --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --color-brand: #3b4cca; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #f6f7fb; color: #0f172a; font-feature-settings: "tnum"; }
+.inp { width: 100%; border: 1px solid #cbd5e1; border-radius: 0.6rem; padding: 0.6rem 0.75rem; background: #fff; font-size: 16px; min-height: 44px; }
+.inp:focus { outline: 2px solid #3b4cca55; border-color: #3b4cca; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: .6rem; padding: .6rem 1rem; font-weight: 600; font-size: 15px; min-height: 44px; background: #3b4cca; color: #fff; cursor: pointer; border: 1px solid transparent; }
+.btn:hover { background: #2f3ea8; }
+.btn-ghost { background: #fff; color: #1e293b; border-color: #cbd5e1; }
+.btn-ghost:hover { background: #f1f5f9; }
+.btn-danger { background: #b42318; } .btn-danger:hover { background: #912018; }
+.btn-sm { min-height: 36px; padding: .35rem .75rem; font-size: 14px; }
+@media print { .no-print { display: none !important; } body { background: #fff; } }
