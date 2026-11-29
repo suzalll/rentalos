@@ -1,9 +1,25 @@
 /* Demo seed. Creates a clearly identified DEMO business with sample data through the real business functions. Demo mode only. */
-import { admin, withUser, demoSeedAllowed, engine } from '../lib/db';
+import { admin, withUser, demoSeedAllowed, isDemo, engine } from '../lib/db';
 import { hashPassword } from '../lib/auth';
 import crypto from 'node:crypto';
 
-if (!demoSeedAllowed) { console.log('Demo seed skipped (set ALLOW_DEMO_SEED=1 to create labelled demo data).'); process.exit(0); }
+import fs from 'node:fs';
+import path from 'node:path';
+
+/** supabase mode: apply supabase/migrations once each (tracked in _rentalos_migrations). Demo mode migrates itself. */
+async function migrate() {
+  if (isDemo) return;
+  const e = await engine();
+  await e.raw(`create table if not exists _rentalos_migrations (name text primary key, applied_at timestamptz not null default now())`);
+  const done = new Set((await e.raw<{ name: string }>(`select name from _rentalos_migrations`)).map((r) => r.name));
+  const dir = path.join(process.cwd(), 'supabase', 'migrations');
+  for (const f of fs.readdirSync(dir).sort()) {
+    if (done.has(f)) continue;
+    console.log('applying', f);
+    await e.tx(async (q) => { await q(fs.readFileSync(path.join(dir, f), 'utf8')); await q(`insert into _rentalos_migrations(name) values ($1)`, [f]); });
+  }
+  console.log('migrations up to date');
+}
 const H = 3600e3;
 const hourNow = Math.floor(Date.now() / H) * H;
 const at = (hoursFromNow: number) => new Date(hourNow + hoursFromNow * H).toISOString();
@@ -11,6 +27,8 @@ const R = (n: number) => n * 100;
 
 async function main() {
   await engine();
+  await migrate();
+  if (!demoSeedAllowed) { console.log('Demo seed skipped (set ALLOW_DEMO_SEED=1 for labelled demo data).'); return; }
   const exists = await admin((q) => q<any>(`select 1 from businesses limit 1`));
   if (exists.length) { console.log('Already seeded.'); return; }
   const biz = crypto.randomUUID(), owner = crypto.randomUUID(), staff = crypto.randomUUID();
