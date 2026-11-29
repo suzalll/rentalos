@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 const items = [
-  ['/', 'Overview', '◧'], ['/vehicles', 'Vehicles', '▣'], ['/bookings', 'Bookings', '▤'], ['/customers', 'Customers', '☺'], ['/payments', 'Payments', '₹'], ['/notifications', 'Notifications', '✉'], ['/enquiries', 'Enquiries', '?'],
+  ['/', 'Overview', '◧'], ['/vehicles', 'Vehicles', '▣'], ['/bookings', 'Bookings', '▤'], ['/customers', 'Customers', '☺'], ['/today', 'Aaj ka hisaab', '☀'], ['/payments', 'Payments', '₹'], ['/notifications', 'Notifications', '✉'], ['/enquiries', 'Enquiries', '?'],
   ['/inspections', 'Inspections', '✔'], ['/expenses', 'Expenses', '≡'], ['/documents', 'Documents', '▢'], ['/assistant', 'AI Assistant', '✦'], ['/settings', 'Settings', '⚙'],
 ] as const;
 const primary = ['/', '/vehicles', '/bookings', '/customers'];
