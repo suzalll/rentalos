@@ -7,6 +7,9 @@ type Engine = { tx: <R>(fn: (q: Q) => Promise<R>) => Promise<R>; raw: Q };
 const g = globalThis as any;
 const MODE = process.env.DATABASE_MODE || 'demo';
 export const isDemo = MODE === 'demo';
+/** Local (scrypt) logins stored in demo_users. Always on in demo mode; in supabase mode only when AUTH_MODE=local (used for the labelled public demo). */
+export const localAuth = isDemo || process.env.AUTH_MODE === 'local';
+export const demoSeedAllowed = isDemo || process.env.ALLOW_DEMO_SEED === '1';
 
 async function initDemo(): Promise<Engine> {
   const { PGlite } = await import('@electric-sql/pglite');
@@ -40,7 +43,9 @@ async function initDemo(): Promise<Engine> {
 
 async function initPg(): Promise<Engine> {
   const { Pool } = await import('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+  const e = process.env;
+  const cfg: any = e.DATABASE_URL ? { connectionString: e.DATABASE_URL } : { host: e.DB_HOST, port: Number(e.DB_PORT || 5432), user: e.DB_USER, database: e.DB_NAME || 'postgres', password: e.DB_PASSWORD };
+  const pool = new Pool({ ...cfg, max: 3, ssl: e.DB_SSL === 'off' ? undefined : { rejectUnauthorized: false } });
   return {
     raw: async (sql, params) => (await pool.query(sql, params)).rows,
     tx: async (fn) => {
