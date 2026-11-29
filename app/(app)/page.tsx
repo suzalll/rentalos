@@ -26,6 +26,34 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <>
       <Flash sp={sp} />
       <PageHeader title="Overview" sub={`${ctx.business.display_name} · live data`} actions={<Link href="/bookings/new" className="btn">+ New booking</Link>} />
+      {(s.overdue > 0 || d.exp.length > 0 || d.mnt.length > 0) && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          <span className="font-semibold">Needs attention:</span>
+          {s.overdue > 0 && <Link href="/bookings?status=OVERDUE" className="tap rounded-full bg-white px-3 py-1 font-medium ring-1 ring-amber-300">{s.overdue} overdue rental{s.overdue > 1 ? 's' : ''}</Link>}
+          {d.exp.length > 0 && <span className="rounded-full bg-white px-3 py-1 font-medium ring-1 ring-amber-300">{d.exp.length} document expiring</span>}
+          {d.mnt.length > 0 && <span className="rounded-full bg-white px-3 py-1 font-medium ring-1 ring-amber-300">{d.mnt.length} maintenance due</span>}
+        </div>
+      )}
+      <div className="mb-5 grid grid-cols-2 gap-2 md:grid-cols-4">
+        <Link href="/bookings/new" className="btn">+ New booking</Link>
+        <Link href="/customers/new" className="btn btn-ghost">+ New customer</Link>
+        <Link href="/inspections" className="btn btn-ghost">Pickups and returns</Link>
+        <Link href="/payments" className="btn btn-ghost">Payments</Link>
+      </div>
+      <Card className="mb-5">
+        <div className="mb-2 flex items-baseline justify-between"><h3 className="font-semibold">Fleet right now</h3><span className="text-sm text-slate-500">{s.total_vehicles - s.available - s.maintenance} of {s.total_vehicles} out or reserved</span></div>
+        <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="Fleet status">
+          <div className="bg-amber-500" style={{ width: `${s.total_vehicles ? (s.rented / s.total_vehicles) * 100 : 0}%` }} />
+          <div className="bg-blue-400" style={{ width: `${s.total_vehicles ? (s.booked / s.total_vehicles) * 100 : 0}%` }} />
+          <div className="bg-red-400" style={{ width: `${s.total_vehicles ? (s.maintenance / s.total_vehicles) * 100 : 0}%` }} />
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+          <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500" />Rented {s.rented}</span>
+          <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-400" />Booked next 24h {s.booked}</span>
+          <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-red-400" />Maintenance {s.maintenance}</span>
+          <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-slate-200" />Available {s.available}</span>
+        </div>
+      </Card>
       <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Fleet</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat label="Total vehicles" value={s.total_vehicles} href="/vehicles" />
