@@ -27,3 +27,4 @@ Login as owner > Overview > Vehicles > New booking (see price) > try overlapping
 
 ## Performance note
 Vercel functions run in Singapore (sin1), next to the Supabase database, so each page does not cross an ocean per query.
+File uploads use a private Supabase Storage bucket (rentalos-private), accessed only server-side.
