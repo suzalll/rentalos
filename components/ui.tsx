@@ -20,7 +20,7 @@ export const Stat = ({ label, value, sub, tone, href }: { label: string; value: 
       {sub && <div className="mt-0.5 text-xs text-slate-500">{sub}</div>}
     </Card>
   );
-  return href ? <Link href={href} className="block h-full">{inner}</Link> : inner;
+  return href ? <Link href={href} className="tap block h-full">{inner}</Link> : inner;
 };
 export const PageHeader = ({ title, sub, actions }: { title: string; sub?: string; actions?: React.ReactNode }) => (
   <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
