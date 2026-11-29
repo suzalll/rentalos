@@ -23,3 +23,11 @@ begin
 end $$;
 revoke all on function public_rates(uuid), submit_enquiry(uuid,text,text,vehicle_category,date,date,text) from public;
 grant execute on function public_rates(uuid), submit_enquiry(uuid,text,text,vehicle_category,date,date,text) to anon, authenticated, service_role;
+
+-- Privileges for the app's database role (needed when the project's Data API auto-grants are off).
+grant usage on schema public to authenticated;
+grant all on all tables in schema public to authenticated;
+grant all on all sequences in schema public to authenticated;
+-- Local password logins (labelled demo deployment, AUTH_MODE=local). Not reachable by API roles.
+create table if not exists demo_users (user_id uuid primary key, email text unique not null, password_hash text not null);
+revoke all on demo_users from anon, authenticated;
