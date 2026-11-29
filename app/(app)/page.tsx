@@ -34,8 +34,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           {d.mnt.length > 0 && <span className="rounded-full bg-white px-3 py-1 font-medium ring-1 ring-amber-300">{d.mnt.length} maintenance due</span>}
         </div>
       )}
-      <div className="mb-5 grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Link href="/bookings/new" className="btn">+ New booking</Link>
+      <div className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Link href="/customers/new" className="btn btn-ghost">+ New customer</Link>
         <Link href="/inspections" className="btn btn-ghost">Pickups and returns</Link>
         <Link href="/payments" className="btn btn-ghost">Payments</Link>
