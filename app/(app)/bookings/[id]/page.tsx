@@ -98,4 +98,4 @@ export default async function BookingDetail({ params, searchParams }: { params: 
       <Card className="text-sm">{hist.map((h: any) => <div key={h.id} className="flex justify-between border-b border-slate-100 py-1.5 last:border-0"><span>{h.from_status ?? '–'} → <b>{h.to_status}</b>{h.reason && <span className="text-slate-500"> · {h.reason}</span>}</span><span className="text-slate-500">{dtFull(h.changed_at, tz)}</span></div>)}</Card>
     </>
   );
-          }
+}
