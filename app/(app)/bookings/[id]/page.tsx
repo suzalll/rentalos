@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireCtx, requireOwner, run } from '@/lib/auth';
 import { guard, optStr, str } from '@/lib/actions';
+import { waLink, duesMessage } from '@/lib/money';
 import { dt, dtFull, durationText, rupees, toPaise } from '@/lib/format';
 import { Badge, Card, Field, PageHeader, Stat, Table, Td } from '@/components/ui';
 import { Submit } from '@/components/client';
@@ -42,6 +43,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
           {b.status === 'DRAFT' && <form action={confirmB.bind(null, id)}><Submit small>Confirm booking</Submit></form>}
           {b.status === 'CONFIRMED' && <Link href={`${back(id)}/pickup`} className="btn btn-sm">Start pickup</Link>}
           {active && <Link href={`${back(id)}/return`} className="btn btn-sm">Process return</Link>}
+          {b.status !== 'CANCELLED' && Number(b.outstanding) > 0 && <a className="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href={waLink(b.phone, duesMessage({ name: b.full_name, shop: ctx.business.display_name, amount: b.outstanding, vehicle: b.vname, ref: b.reference }))}>WhatsApp dues reminder</a>}
           <Link href={`${back(id)}/receipt`} className="btn btn-ghost btn-sm">Receipt / invoice</Link></>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Rental total" value={rupees(total)} sub={`base ${rupees(b.base_amount)}${Number(b.extra_charges) ? ` + extras ${rupees(b.extra_charges)}` : ''}`} />
