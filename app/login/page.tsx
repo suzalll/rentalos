@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { currentUserId, startSession, verifyLogin } from '@/lib/auth';
 import { demoSeedAllowed as isDemo } from '@/lib/db';
 import { Submit } from '@/components/client';
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Sign in', description: 'Sign in to RentalOS to manage your fleet, bookings and payments.', robots: { index: true, follow: true } };
 export const dynamic = 'force-dynamic';
 
 async function login(fd: FormData) {
