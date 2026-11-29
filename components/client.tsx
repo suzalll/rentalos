@@ -18,7 +18,7 @@ export function Submit({ children, danger, ghost, confirm, small }: { children: 
     <button type="submit" disabled={pending}
       onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}
       className={`btn ${danger ? 'btn-danger' : ''} ${ghost ? 'btn-ghost' : ''} ${small ? 'btn-sm' : ''} disabled:opacity-60`}>
-      {pending ? 'Working…' : children}
+      {pending ? <><span className="spin" aria-hidden="true" />Working…</> : children}
     </button>
   );
 }
