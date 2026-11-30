@@ -4,6 +4,7 @@ import { monthlyRows } from '@/lib/monthly';
 export async function GET() {
   if (!(await currentUserId())) return new Response('Unauthorized', { status: 401 });
   const ctx = await requireCtx();
+  if (ctx.role !== 'OWNER') return new Response('Forbidden: owner only', { status: 403 });
   const rows = await run(ctx, (q) => monthlyRows(q, ctx.business.timezone, 12));
   const r = (p: number) => (p / 100).toFixed(2);
   const lines = ['month,income_collected_inr,earned_revenue_inr,expenses_inr,net_profit_inr,rentals_completed,bookings_made'];
