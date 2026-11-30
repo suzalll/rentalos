@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { requireCtx, run } from '@/lib/auth';
+import { requireOwner, run } from '@/lib/auth';
 import { rupees, dt } from '@/lib/format';
 import { waLink, duesMessage } from '@/lib/money';
 import { Card, PageHeader, Stat } from '@/components/ui';
 import { CopyBtn } from '@/components/copy';
 
 export default async function Today() {
-  const ctx = await requireCtx(); const tz = ctx.business.timezone; const shop = ctx.business.display_name;
+  const ctx = await requireOwner(); const tz = ctx.business.timezone; const shop = ctx.business.display_name;
   const d = await run(ctx, async (q) => {
     await q(`select mark_overdue()`);
     const methods = await q<any>(`select coalesce(l.method::text,'OTHER') method, sum(l.amount*l.direction)::bigint amt from ledger_entries l left join ledger_entries o on o.id=l.reverses_id
