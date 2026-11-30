@@ -7,12 +7,12 @@ import { Flash } from '@/components/flash';
 export default async function Overview({ searchParams }: { searchParams: Promise<any> }) {
   const sp = await searchParams;
   const ctx = await requireCtx();
-  const tz = ctx.business.timezone;
+  const tz = ctx.business.timezone; const owner = ctx.role === 'OWNER';
   const d = await run(ctx, async (q) => {
     await q(`select mark_overdue()`);
     const [dash] = await q<any>(`select dashboard_summary() as d`);
-    const [rev] = await q<any>(`select * from report_revenue((now() at time zone $1)::date, (now() at time zone $1)::date)`, [tz]);
-    const [mrev] = await q<any>(`select * from report_revenue(date_trunc('month', now() at time zone $1)::date, (now() at time zone $1)::date)`, [tz]);
+    const [rev] = !owner ? [null] : await q<any>(`select * from report_revenue((now() at time zone $1)::date, (now() at time zone $1)::date)`, [tz]);
+    const [mrev] = !owner ? [null] : await q<any>(`select * from report_revenue(date_trunc('month', now() at time zone $1)::date, (now() at time zone $1)::date)`, [tz]);
     const pick = await q<any>(`select b.id, b.reference, b.start_at, c.full_name, v.name vehicle from bookings b join customers c on c.id=b.customer_id join vehicles v on v.id=b.vehicle_id
        where b.status='CONFIRMED' and (b.start_at at time zone $1)::date = (now() at time zone $1)::date order by b.start_at`, [tz]);
     const ret = await q<any>(`select b.id, b.reference, b.expected_return_at, b.status, c.full_name, v.name vehicle from bookings b join customers c on c.id=b.customer_id join vehicles v on v.id=b.vehicle_id
@@ -22,12 +22,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     return { dash: dash.d, rev, mrev, pick, ret, exp, mnt };
   });
   const s = d.dash;
-  const net = Number(d.mrev.earned_revenue) - Number(d.mrev.expenses);
+  const net = owner ? Number(d.mrev.earned_revenue) - Number(d.mrev.expenses) : 0;
   return (
     <>
       <Flash sp={sp} />
       <PageHeader title="Overview" sub={`${ctx.business.display_name} · live data`} actions={<Link href="/bookings/new" className="btn">+ New booking</Link>} />
-      <section aria-label="Income and profit" className="mb-5 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 p-5 text-white shadow-lg ring-1 ring-slate-900/10 md:p-6">
+      {owner && <section aria-label="Income and profit" className="mb-5 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 p-5 text-white shadow-lg ring-1 ring-slate-900/10 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-indigo-200">Net profit this month</div>
@@ -49,7 +49,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <Link href="/payments?tab=monthly" className="tap rounded-full bg-white/15 px-4 py-1.5 font-medium ring-1 ring-white/20">Month by month</Link>
           <Link href="/payments?tab=pending" className="tap rounded-full bg-white/15 px-4 py-1.5 font-medium ring-1 ring-white/20">Dues {rupees(s.pending_balance)}</Link>
         </div>
-      </section>
+      </section>}
       {(s.overdue > 0 || d.exp.length > 0 || d.mnt.length > 0) && (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
           <span className="font-semibold">Needs attention:</span>
@@ -92,6 +92,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Stat label="Overdue rentals" value={s.overdue} tone={s.overdue ? 'red' : undefined} href="/bookings?status=OVERDUE" />
         <Stat label="Pending balances" value={rupees(s.pending_balance)} tone={Number(s.pending_balance) ? 'amber' : undefined} href="/payments?tab=pending" />
       </div>
+      {owner && <>
       <h2 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Money</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Rental collected today" value={rupees(d.rev.rental_collected)} sub="cash/UPI/card received for rentals" />
@@ -99,6 +100,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Stat label="Security deposits held" value={rupees(s.deposits_held)} sub="liability, not revenue" />
         <Stat label="Expenses this month" value={rupees(d.mrev.expenses)} />
       </div>
+      </>}
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <Card>
           <h3 className="mb-2 font-semibold">Pickups today</h3>
