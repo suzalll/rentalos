@@ -64,7 +64,11 @@ export async function requireCtx(): Promise<Ctx> {
     const m = await q<any>(`select m.role, m.full_name, s.* from memberships m join business_settings s on s.business_id = m.business_id where m.user_id = auth.uid() limit 1`);
     return m[0];
   });
-  if (!ctx) { await endSession(); redirect('/login'); }
+  if (!ctx) {
+    const pa = await withUser(uid, (q) => q<any>(`select 1 from portal_me()`)).catch(() => []);
+    if (pa.length) redirect('/my');
+    await endSession(); redirect('/login');
+  }
   return { uid, role: ctx.role, name: ctx.full_name || 'User', business: { id: ctx.business_id, display_name: ctx.display_name, currency: ctx.currency, timezone: ctx.timezone, demo_mode: ctx.demo_mode, tax_enabled: ctx.tax_enabled, tax_label: ctx.tax_label, tax_rate_bps: ctx.tax_rate_bps, address: ctx.address, phone: ctx.phone, email: ctx.email, terms: ctx.terms, late_grace_minutes: ctx.late_grace_minutes, late_fee_multiplier_bps: ctx.late_fee_multiplier_bps } };
 }
 export async function requireOwner(): Promise<Ctx> {
