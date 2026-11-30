@@ -1,13 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-const items = [
-  ['/', 'Overview', '◧'], ['/vehicles', 'Vehicles', '▣'], ['/bookings', 'Bookings', '▤'], ['/customers', 'Customers', '☺'], ['/today', 'Aaj ka hisaab', '☀'], ['/payments', 'Payments', '₹'], ['/notifications', 'Notifications', '✉'], ['/enquiries', 'Enquiries', '?'],
+const allItems = [
+  ['/', 'Overview', '◧'], ['/vehicles', 'Vehicles', '▣'], ['/bookings', 'Bookings', '▤'], ['/customers', 'Customers', '☺'], ['/portal-accounts', 'Customer logins', '⚿'], ['/today', 'Aaj ka hisaab', '☀'], ['/payments', 'Payments', '₹'], ['/notifications', 'Notifications', '✉'], ['/enquiries', 'Enquiries', '?'],
   ['/inspections', 'Inspections', '✔'], ['/expenses', 'Expenses', '≡'], ['/documents', 'Documents', '▢'], ['/assistant', 'AI Assistant', '✦'], ['/settings', 'Settings', '⚙'],
 ] as const;
 const primary = ['/', '/vehicles', '/bookings', '/customers'];
+const ownerOnly = ['/today', '/expenses'];
 export function Sidebar({ name, role, biz }: { name: string; role: string; biz: string }) {
   const p = usePathname();
+  const items = allItems.filter(([h]) => role === 'OWNER' || !ownerOnly.includes(h));
   const active = (h: string) => (h === '/' ? p === '/' : p.startsWith(h));
   return (
     <>
