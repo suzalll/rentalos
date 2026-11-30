@@ -58,7 +58,7 @@ export default async function VehicleDetail({ params, searchParams }: { params: 
        from bookings b join customers c on c.id=b.customer_id join booking_financials f on f.booking_id=b.id where b.vehicle_id=$1 order by b.start_at desc limit 50`, [id]);
     const docs = await q<any>(`select * from vehicle_documents where vehicle_id=$1 order by expires_on nulls last`, [id]);
     const mnt = await q<any>(`select * from maintenance_reminders where vehicle_id=$1 order by done_at nulls first, due_on nulls last`, [id]);
-    const [pnl] = await q<any>(`select * from vehicle_pnl('2000-01-01', current_date + 3650) where vehicle_id=$1`, [id]);
+    const [pnl] = ctx.role !== 'OWNER' ? [null] : await q<any>(`select * from vehicle_pnl('2000-01-01', current_date + 3650) where vehicle_id=$1`, [id]);
     return { v, hist, docs, mnt, pnl };
   });
   if (!d) notFound();
@@ -69,10 +69,10 @@ export default async function VehicleDetail({ params, searchParams }: { params: 
       <Flash sp={sp} />
       <PageHeader title={v.name} sub={`${v.registration_no} · ${v.category}`} actions={<><Badge s={v.live_status} /><Link href={`/bookings/new?vehicle=${v.id}`} className="btn btn-sm">Book this vehicle</Link></>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Lifetime revenue" value={rupees(pnl?.revenue)} sub="completed rentals, excl. deposits" />
-        <Stat label="Recorded expenses" value={rupees(pnl?.expenses)} />
-        <Stat label="Profit" value={rupees(pnl?.profit)} tone={Number(pnl?.profit) < 0 ? 'red' : 'green'} sub="revenue minus recorded expenses" />
-        <Stat label="Completed rentals" value={pnl?.bookings_count ?? 0} sub={`${v.odometer_km.toLocaleString('en-IN')} km`} />
+        {owner && <Stat label="Lifetime revenue" value={rupees(pnl?.revenue)} sub="completed rentals, excl. deposits" />}
+        {owner && <Stat label="Recorded expenses" value={rupees(pnl?.expenses)} />}
+        {owner && <Stat label="Profit" value={rupees(pnl?.profit)} tone={Number(pnl?.profit) < 0 ? 'red' : 'green'} sub="revenue minus recorded expenses" />}
+        <Stat label="Completed rentals" value={owner ? (pnl?.bookings_count ?? 0) : hist.filter((h: any) => h.status === 'COMPLETED').length} sub={`${v.odometer_km.toLocaleString('en-IN')} km`} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
