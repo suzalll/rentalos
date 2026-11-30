@@ -1,4 +1,4 @@
-import { requireCtx, run } from '@/lib/auth';
+import { requireOwner, run } from '@/lib/auth';
 import { guard, optStr, str } from '@/lib/actions';
 import { dOnly, rupees, toPaise } from '@/lib/format';
 import { Card, Empty, Field, PageHeader, Table, Td } from '@/components/ui';
@@ -7,14 +7,14 @@ import { Flash } from '@/components/flash';
 
 async function add(fd: FormData) {
   'use server';
-  const ctx = await requireCtx();
+  const ctx = await requireOwner();
   await guard('/expenses', async () => {
     await run(ctx, (q) => q(`select record_expense($1,$2,$3,$4,$5::pay_method,$6)`, [optStr(fd, 'vehicle'), str(fd, 'category'), optStr(fd, 'desc'), toPaise(fd.get('amount')), str(fd, 'method'), str(fd, 'date')]));
     return 'Expense recorded';
   });
 }
 export default async function Expenses({ searchParams }: { searchParams: Promise<any> }) {
-  const sp = await searchParams; const ctx = await requireCtx(); const tz = ctx.business.timezone;
+  const sp = await searchParams; const ctx = await requireOwner(); const tz = ctx.business.timezone;
   const today = new Date().toLocaleDateString('en-CA', { timeZone: tz });
   const d = await run(ctx, async (q) => ({ vs: await q<any>(`select id,name,registration_no from vehicles order by name`),
     ex: await q<any>(`select e.*, v.name vname from expenses e left join vehicles v on v.id=e.vehicle_id order by e.spent_on desc, e.created_at desc limit 200`),
