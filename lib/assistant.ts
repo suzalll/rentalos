@@ -104,12 +104,12 @@ export async function answer(question: string, env: Env): Promise<Answer> {
 export async function dailySummary(env: Env & { business: string }): Promise<string> {
   const { q, tz } = env; const t = today(tz);
   const [dash] = await q<any>(`select dashboard_summary() d`); const s = dash.d;
-  const [r] = await q<any>(`select * from report_revenue($1,$1)`, [t]);
+  const [r] = env.role === 'OWNER' ? await q<any>(`select * from report_revenue($1,$1)`, [t]) : [null];
   const od = await q<any>(`select v.name, c.full_name from bookings b join vehicles v on v.id=b.vehicle_id join customers c on c.id=b.customer_id where b.status='OVERDUE'`);
   return [`Daily summary for ${env.business} (${t})`,
     `Pickups today: ${s.pickups_today}. Returns due today: ${s.returns_today}. Rented now: ${s.rented}. Available: ${s.available}.`,
     `Overdue rentals: ${s.overdue}${od.length ? ' (' + od.map((o) => `${o.name}/${o.full_name}`).join(', ') + ')' : ''}.`,
-    `Payments collected today (cash in for rentals): ${rupees(r.rental_collected)}. This is collected cash, not calculated revenue. Deposits collected today: ${rupees(r.deposits_collected)} (not revenue).`,
+    ...(r ? [`Payments collected today (cash in for rentals): ${rupees(r.rental_collected)}. This is collected cash, not calculated revenue. Deposits collected today: ${rupees(r.deposits_collected)} (not revenue).`] : []),
     `Outstanding balances: ${rupees(s.pending_balance)}. Deposits held: ${rupees(s.deposits_held)}.`,
     `Documents expiring within 30 days: ${s.expiring_documents}. Maintenance due within 14 days: ${s.maintenance_due}.`].join('\n');
 }
