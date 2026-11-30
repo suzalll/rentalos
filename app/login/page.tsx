@@ -13,7 +13,7 @@ async function login(fd: FormData) {
   try { uid = email && pw ? await verifyLogin(email, pw) : null; } catch { redirect('/login?err=Sign-in+is+not+configured'); }
   if (!uid) redirect('/login?err=Wrong+email+or+password');
   await startSession(uid);
-  redirect('/');
+  redirect('/');  // customers are sent on to /my by requireCtx
 }
 export default async function Login({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
   if (await currentUserId()) redirect('/');
@@ -26,6 +26,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <label className="block text-sm font-medium">Email<input name="email" type="email" required autoComplete="username" className="inp mt-1" /></label>
         <label className="block text-sm font-medium">Password<input name="password" type="password" required autoComplete="current-password" className="inp mt-1" /></label>
         <Submit>Sign in</Submit>
+        <p className="text-center text-xs text-slate-500">Customer? <a href="/browse" className="font-medium text-brand underline">Browse vehicles</a> or <a href="/signup" className="font-medium text-brand underline">create an account</a> to see your bookings.</p>
         {isDemo && <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">Demo environment. Owner: owner@demo.rentalos / Demo@2026 &nbsp; Staff: staff@demo.rentalos / Demo@2026</p>}
       </form>
     </div>
