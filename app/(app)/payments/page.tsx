@@ -8,7 +8,8 @@ import { monthlyRows } from '@/lib/monthly';
 
 export default async function Payments({ searchParams }: { searchParams: Promise<any> }) {
   const sp = await searchParams; const ctx = await requireCtx(); const tz = ctx.business.timezone;
-  const tab = ['ledger', 'reports', 'pending', 'monthly'].includes(sp.tab) ? sp.tab : 'ledger';
+  const owner = ctx.role === 'OWNER';
+  const tab = !owner ? 'pending' : ['ledger', 'reports', 'pending', 'monthly'].includes(sp.tab) ? sp.tab : 'ledger';
   const today = new Date().toLocaleDateString('en-CA', { timeZone: tz });
   const from = /^\d{4}-\d{2}-\d{2}$/.test(sp.from || '') ? sp.from : today.slice(0, 8) + '01';
   const to = /^\d{4}-\d{2}-\d{2}$/.test(sp.to || '') ? sp.to : today;
@@ -23,10 +24,10 @@ export default async function Payments({ searchParams }: { searchParams: Promise
       from ledger_entries l left join ledger_entries o on o.id=l.reverses_id where (l.txn_at at time zone $3)::date between $1 and $2 group by 1 having sum(l.amount*l.direction) filter (where coalesce(o.type,l.type) in ('RENTAL_PAYMENT','ADVANCE')) <> 0 order by 1 desc limit 62`, [from, to, tz]);
     return { r, pnl, daily };
   });
-  const tabs = ['ledger', 'reports', 'pending', 'monthly'].map((t) => <Link key={t} href={`/payments?tab=${t}&from=${from}&to=${to}`} className={`rounded-lg px-4 py-1.5 capitalize ${tab === t ? 'bg-white shadow-sm' : 'text-slate-600'}`}>{t}</Link>);
+  const tabs = (owner ? ['ledger', 'reports', 'pending', 'monthly'] : ['pending']).map((t) => <Link key={t} href={`/payments?tab=${t}&from=${from}&to=${to}`} className={`rounded-lg px-4 py-1.5 capitalize ${tab === t ? 'bg-white shadow-sm' : 'text-slate-600'}`}>{t}</Link>);
   const dateForm = (<form className="mb-4 flex flex-wrap items-end gap-2"><input type="hidden" name="tab" value={tab} /><label className="text-xs">From<input type="date" name="from" defaultValue={from} className="inp block" /></label><label className="text-xs">To<input type="date" name="to" defaultValue={to} className="inp block" /></label>
     {tab === 'ledger' && <select name="type" defaultValue={sp.type || ''} className="inp max-w-[200px]" aria-label="Type"><option value="">All types</option>{['RENTAL_PAYMENT', 'ADVANCE', 'DEPOSIT_IN', 'DEPOSIT_REFUND', 'ADDITIONAL_CHARGE', 'LATE_FEE', 'EXPENSE', 'ADJUSTMENT'].map((x) => <option key={x}>{x}</option>)}</select>}<button className="btn btn-ghost">Apply</button></form>);
-  return (<><Flash sp={sp} /><PageHeader title="Payments and finance" />
+  return (<><Flash sp={sp} /><PageHeader title={owner ? "Payments and finance" : "Payments due"} />
     <div className="mb-4 flex w-fit gap-1 rounded-xl bg-slate-200/60 p-1 text-sm font-medium">{tabs}</div>
     {tab !== 'pending' && tab !== 'monthly' && dateForm}
     {tab === 'ledger' && (d.ledger!.length === 0 ? <Empty title="No transactions in this range" /> :
