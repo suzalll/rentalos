@@ -4,9 +4,14 @@ import type { Metadata } from 'next';
 import { admin, withUser } from '@/lib/db';
 import { throttle, portalMe } from '@/lib/portal';
 import { Submit } from '@/components/client';
-export const metadata: Metadata = { title: 'Browse vehicles', description: 'See available vehicles, rates and deposits, and send a booking request. No sign-in needed.', robots: { index: true, follow: true } };
-export const dynamic = 'force-dynamic';
 const UUID = /^[0-9a-f-]{36}$/i;
+export async function generateMetadata({ params }: { params: Promise<{ biz: string }> }): Promise<Metadata> {
+  const { biz } = await params;
+  const prof = UUID.test(biz) ? ((await admin((q: any) => q(`select * from public_shop_profile($1)`, [biz])).catch(() => [])) as any[])[0] : null;
+  const name = prof?.name || 'Vehicle rental';
+  return { title: `Rent a bike, scooter or car | ${name}`, description: `See available vehicles, rates and deposits at ${name}, and send a booking request. No sign-in needed.`, robots: { index: !!prof, follow: true }, alternates: { canonical: `/browse/${biz}` } };
+}
+export const dynamic = 'force-dynamic';
 const rs = (p: any) => '₹' + (Number(p) / 100).toLocaleString('en-IN');
 
 async function request(biz: string, fd: FormData) {
