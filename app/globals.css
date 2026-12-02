@@ -22,3 +22,4 @@ body { background: #f6f7fb; color: #0f172a; font-feature-settings: "tnum"; }
 .btn-danger { background: #b42318; } .btn-danger:hover { background: #912018; }
 .btn-sm { min-height: 36px; padding: .35rem .75rem; font-size: 14px; }
 @media print { .no-print { display: none !important; } body { background: #fff; } }
+select.inp { min-width: 7.5rem; padding-right: 1.75rem; }
