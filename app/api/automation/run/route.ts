@@ -1,3 +1,4 @@
+import { hit, clientIp, tooMany } from '@/lib/ratelimit';
 import crypto from 'node:crypto';
 import { admin } from '@/lib/db';
 import { sendWhatsApp } from '@/lib/whatsapp';
@@ -13,6 +14,7 @@ function authorized(req: Request) {
 }
 /** One automation run: generate (dedupe-safe) -> attempt delivery -> record status. Called by n8n on a schedule. */
 export async function POST(req: Request) {
+  { const rl = hit(`auto:${clientIp(req.headers)}`, 30, 60_000); if (!rl.ok) return tooMany(rl.retryAfter); }
   const auth = authorized(req);
   if (auth === 'unconfigured') return Response.json({ error: 'automation secret not configured' }, { status: 503 });
   if (auth === 'denied') return Response.json({ error: 'forbidden' }, { status: 403 });
