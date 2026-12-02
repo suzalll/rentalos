@@ -3,6 +3,7 @@ import { requireCtx, run } from '@/lib/auth';
 import { rupees, dt, dOnly } from '@/lib/format';
 import { Badge, Card, Empty, PageHeader, Stat } from '@/components/ui';
 import { Flash } from '@/components/flash';
+import { BriefPanel } from '@/components/brief';
 
 export default async function Overview({ searchParams }: { searchParams: Promise<any> }) {
   const sp = await searchParams;
@@ -19,7 +20,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
        where (b.status in ('ACTIVE','OVERDUE')) and ((b.expected_return_at at time zone $1)::date <= (now() at time zone $1)::date) order by b.expected_return_at`, [tz]);
     const exp = await q<any>(`select d.doc_type, d.expires_on, v.id vid, v.name from vehicle_documents d join vehicles v on v.id=d.vehicle_id where d.expires_on is not null and d.expires_on <= current_date + 30 order by d.expires_on limit 8`);
     const mnt = await q<any>(`select m.title, m.due_on, v.id vid, v.name from maintenance_reminders m join vehicles v on v.id=m.vehicle_id where m.done_at is null and m.due_on is not null and m.due_on <= current_date + 14 order by m.due_on limit 8`);
-    return { dash: dash.d, rev, mrev, pick, ret, exp, mnt };
+    const [bq] = await q<any>(`select daily_brief() b`);
+    return { dash: dash.d, rev, mrev, pick, ret, exp, mnt, brief: bq.b };
   });
   const s = d.dash;
   const net = owner ? Number(d.mrev.earned_revenue) - Number(d.mrev.expenses) : 0;
@@ -27,6 +29,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <>
       <Flash sp={sp} />
       <PageHeader title="Overview" sub={`${ctx.business.display_name} · live data`} actions={<Link href="/bookings/new" className="btn">+ New booking</Link>} />
+      <BriefPanel b={d.brief} owner={owner} />
       {owner && <section aria-label="Income and profit" className="mb-5 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 p-5 text-white shadow-lg ring-1 ring-slate-900/10 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
