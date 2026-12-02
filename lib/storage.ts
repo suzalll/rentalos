@@ -34,3 +34,9 @@ export async function readUpload(rel: string): Promise<{ data: Buffer; type: str
   if (!r.ok) return null;
   return { data: Buffer.from(await r.arrayBuffer()), type };
 }
+/** Short-lived URL for a private file (Supabase Storage sign endpoint). Needed so Meta can fetch an approved post image. Not available in demo mode. */
+export async function signedUrl(rel: string, seconds = 300): Promise<string> {
+  if (isDemo || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) throw new Error('PENDING_CONFIG: file storage is not configured for signed links');
+  const r = await fetch(`${process.env.SUPABASE_URL}/storage/v1/object/sign/rentalos-private/${rel}`, { method: 'POST', headers: { Authorization: `Bearer ${process.env.SUPABASE_SERVICE_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ expiresIn: seconds }) });
+  if (!r.ok) throw new Error(`storage sign HTTP ${r.status}`); const j: any = await r.json(); if (!j.signedURL) throw new Error('storage sign: no URL'); return `${process.env.SUPABASE_URL}/storage/v1${j.signedURL}`;
+}

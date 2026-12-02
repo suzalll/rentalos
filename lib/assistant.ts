@@ -7,7 +7,7 @@ import { rupees, dOnly, dt } from './format';
  * Every answer states its date range and data source, and never modifies data.
  */
 export type Answer = { text: string; range: string; source: string; mode: 'rules' | 'llm' };
-type Env = { q: Q; tz: string; role: 'OWNER' | 'STAFF' };
+type Env = { q: Q; tz: string; role: 'OWNER' | 'MANAGER' | 'STAFF' };
 
 const today = (tz: string) => new Date().toLocaleDateString('en-CA', { timeZone: tz });
 const addDays = (ymd: string, n: number) => { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

@@ -55,7 +55,7 @@ export async function currentUserId(): Promise<string | null> {
   return parts[0];
 }
 
-export type Ctx = { uid: string; role: 'OWNER' | 'STAFF'; name: string; business: { id: string; display_name: string; currency: string; timezone: string; demo_mode: boolean; tax_enabled: boolean; tax_label: string | null; tax_rate_bps: number; address: string | null; phone: string | null; email: string | null; terms: string | null; late_grace_minutes: number; late_fee_multiplier_bps: number } };
+export type Ctx = { uid: string; role: 'OWNER' | 'MANAGER' | 'STAFF'; name: string; business: { id: string; display_name: string; currency: string; timezone: string; demo_mode: boolean; tax_enabled: boolean; tax_label: string | null; tax_rate_bps: number; address: string | null; phone: string | null; email: string | null; terms: string | null; late_grace_minutes: number; late_fee_multiplier_bps: number } };
 
 export async function requireCtx(): Promise<Ctx> {
   const uid = await currentUserId();
@@ -67,8 +67,11 @@ export async function requireCtx(): Promise<Ctx> {
   if (!ctx) {
     const pa = await withUser(uid, (q) => q<any>(`select 1 from portal_me()`)).catch(() => []);
     if (pa.length) redirect('/my');
+    const pl = await withUser(uid, (q) => q<any>(`select is_platform_admin() a`)).catch(() => []);
+    if (pl[0]?.a) redirect('/platform');
     await endSession(); redirect('/login');
   }
+  if (ctx.status === 'SUSPENDED') { await endSession(); redirect('/login?suspended=1'); }
   return { uid, role: ctx.role, name: ctx.full_name || 'User', business: { id: ctx.business_id, display_name: ctx.display_name, currency: ctx.currency, timezone: ctx.timezone, demo_mode: ctx.demo_mode, tax_enabled: ctx.tax_enabled, tax_label: ctx.tax_label, tax_rate_bps: ctx.tax_rate_bps, address: ctx.address, phone: ctx.phone, email: ctx.email, terms: ctx.terms, late_grace_minutes: ctx.late_grace_minutes, late_fee_multiplier_bps: ctx.late_fee_multiplier_bps } };
 }
 export async function requireOwner(): Promise<Ctx> {

@@ -80,8 +80,9 @@ export async function admin<R>(fn: (q: Q) => Promise<R>): Promise<R> { const e =
 /** Friendly message from database errors raised by the business rules. */
 export function friendlyError(e: any): string {
   const m = String(e?.message || e);
-  const known = m.match(/(VEHICLE_NOT_AVAILABLE|VEHICLE_RENTED|VEHICLE_STATUS|CUSTOMER_RESTRICTED|VALIDATION|FORBIDDEN|OVERPAYMENT|INVALID_STATE|NOT_FOUND|NOT_AUTHORIZED):\s*(.*)/);
+  const known = m.match(/(VEHICLE_NOT_AVAILABLE|VEHICLE_RENTED|VEHICLE_STATUS|CUSTOMER_RESTRICTED|VALIDATION|FORBIDDEN|OVERPAYMENT|INVALID_STATE|NOT_FOUND|NOT_AUTHORIZED|NOT_CONNECTED):\s*(.*)/);
   if (known) return known[2] || known[1];
+  if (/violates check constraint|out of range|value too long/.test(m)) return 'A value is outside the allowed range. Please check the numbers.';
   if (/duplicate key/.test(m)) return 'That value already exists (duplicate).';
   if (/row-level security|permission denied/.test(m)) return 'You do not have permission to do that.';
   if (/append-only/.test(m)) return 'Financial records cannot be edited or deleted. Use an adjustment.';
